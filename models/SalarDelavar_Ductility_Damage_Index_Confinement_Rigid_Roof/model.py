@@ -382,7 +382,8 @@ def run_pushover(odb_tag: str, output_dir: Path = None) -> tuple:
 
 
 def run_dynamic(odb_tag: str, gm_x: Path) -> tuple:
-    """Ramp load and the X ground motion (scaled by SSF_X) through Newmark (0.5, 0.25) and SmartAnalyze, with the source's
+    """Ramp load and the X ground motion (scaled by SSF_X) through Newmark (0.5, 0.25) and a plain ops.analyze loop in
+    the source's order, with the source's
     Rayleigh damping (source PD_ANALYSIS, DYNAMIC). The transient runs for DURATION, as in the source. The source records no
     periods during the transient, so none are recorded here.
 
@@ -391,32 +392,21 @@ def run_dynamic(odb_tag: str, gm_x: Path) -> tuple:
     """
     odb = build_model(odb_tag, dynamic=True)
     define_ramp_load()
-    define_ground_motion_x(gm_x)
     ops.constraints("Plain")
     ops.numberer("Plain")
     ops.system("BandGeneral")
+    ops.test("NormDispIncr", MAX_TOLERANCE, MAX_ITERATIONS)   # the transient test of the source
+    ops.integrator("Newmark", NEWMARK_GAMMA, NEWMARK_BETA)
+    ops.algorithm("Newton")                                  # the source's first algorithm (algorithm 10)
+    ops.analysis("Transient")                                # created before the Rayleigh call and the pattern, as in the source (Note 18)
     rayleigh = source_rayleigh(2, DR, 0.6 * DR, 0, 1)
-    ops.integrator("Newmark", NEWMARK_GAMMA, NEWMARK_BETA)     # set before SmartAnalyze (AGENT.md §3c)
-    analysis = opst.anlys.SmartAnalyze(
-        analysis_type="Transient",
-        testType="NormDispIncr",
-        testTol=MAX_TOLERANCE,
-        testIterTimes=MAX_ITERATIONS,
-        tryAlterAlgoTypes=True,
-        algoTypes=[10, 41, 40, 20, 50],            # Newton first, as in the source
-        tryAddTestTimes=True,
-        testIterTimesMore=[50, 100],
-        relaxation=0.5,
-        minStep=1.0e-6 * sec,
-        printPer=0,
-        testPrintFlag=0,
-    )
+    define_ground_motion_x(gm_x)
     keys = ("time", "disp_x", "disp_y", "rot", "vel_x", "acc_x", "shear", "axial", "moment", "ks", "ka", "ki",
             "drift_x", "drift_y")
     history = {key: [] for key in keys}
     n_steps = int(round(DURATION / DT))
-    for k in analysis.transient_split(n_steps):
-        ok = analysis.TransientAnalyze(DT)
+    for k in range(n_steps):
+        ok = ops.analyze(1, DT)
         if ok < 0:
             break
         if k % ODB_EVERY_DYNAMIC == 0:
@@ -443,7 +433,6 @@ def run_dynamic(odb_tag: str, gm_x: Path) -> tuple:
         history["moment"].append(moment)
         history["drift_x"].append(100.0 * dx / LENGTH_COL)
         history["drift_y"].append(100.0 * dy / LENGTH_BEAM)
-    analysis.close()
     return odb, {key: np.array(value, dtype=float) for key, value in history.items()}, rayleigh
 
 
@@ -880,6 +869,11 @@ def validate(output_dir: Path, push_i: dict, dyn_i: dict, ray_i: tuple) -> None:
     zeta_2 = alpha_np / (2.0 * omega_2) + beta_np * omega_2 / 2.0
     report.append(f"modal damping ratios from the coefficients (gross stiffness): mode 1 {100 * zeta_1:.4f} %, "
                   f"mode 2 {100 * zeta_2:.4f} % (design 5 % and 3 %)")
+    n_expected = int(round(DURATION / DT))
+    n_done = len(dyn_i["time"])
+    report.append(f"{'PASS' if n_done == n_expected else 'FAIL'}  transient completed {n_done} of {n_expected} steps "
+                  f"(plain loop in the source's order; a plain loop has no retry, so a failed step would shorten the "
+                  f"record; Note 18)")
     (output_dir / "validation.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
     for line in report:
         print(line)

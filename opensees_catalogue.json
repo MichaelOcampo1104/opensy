@@ -1887,7 +1887,7 @@
     "file format": ".py",
     "Suggested Model citation": "NA",
     "Links to Papers / Design Reports": "https://github.com/salardelavar/OPENSEES_SALAR/tree/main/CONCRETE_FRAME_EXAMPLES/CONFINEMENT_ENHANCEMENT_RATIO/CONFINEMENT_NONCONSTANT_ELASTIC_OR_INELASTIC_FRAME (source repository; the source's PDF and PowerPoint were not parsed)",
-    "Notes": "Source py_ref/CONFINEMENT_NONCONSTANT_ELASTIC_OR_INELASTIC_FRAME.py converted to the AGENT.md layout. The source's masses labelled kg are used as N.s^2/mm as written (LESSON 71). The excitation force follows OpenSees (LESSON 70), and the replica is validated only while the displacement is small (LESSON 72). The second and third sub-models are entries 91 and 92; the other four are not converted yet."
+    "Notes": "Source py_ref/CONFINEMENT_NONCONSTANT_ELASTIC_OR_INELASTIC_FRAME.py converted to the AGENT.md layout. The source's masses labelled kg are used as N.s^2/mm as written (LESSON 71). The excitation force follows OpenSees (LESSON 70), and the replica is validated only while the displacement is small (LESSON 72). The second and third sub-models are entries 91 and 92; the other four are not converted yet. Both time histories are plain ops.analyze loops in the source's order, approved by the user on 2026-11-28 as an AGENT.md section 3c exception (README Note 19; LESSON 136). The elastic replica starts from zero velocity (LESSON 137)."
   },
   {
     "UniqueID": "SalarDelavar_Confinement_Nonconstant_Elastic_Inelastic_Impact",
@@ -1929,7 +1929,7 @@
     "file format": ".py",
     "Suggested Model citation": "NA",
     "Links to Papers / Design Reports": "https://github.com/salardelavar/OPENSEES_SALAR/tree/main/CONCRETE_FRAME_EXAMPLES/CONFINEMENT_ENHANCEMENT_RATIO/DUCTILITY_DAMAGE_INDEX_CONFINEMENT_ENHANCEMENT_RATIO (source repository; the source's header cites three papers, not opened; the source's PDF and PowerPoint were not parsed)",
-    "Notes": "Source py_ref/CONCRETE_FRAME_DUCTILITY_DAMAGE_INDEX_CONFINEMENT_ENHANCEMENT_RATIO.py converted to the AGENT.md layout. Inelastic only. SSF_X = 0.01 (the first sub-model uses 10), so the damage index is negative here: the peak displacement lies below the yield displacement of the fit (Note 12). The source's logarithmic-decrement helper returns NaN for this record (LESSON 80). The source's masses labelled kg are used as N.s^2/mm (LESSON 71). The ramp load is t N (LESSON 73)."
+    "Notes": "Source py_ref/CONCRETE_FRAME_DUCTILITY_DAMAGE_INDEX_CONFINEMENT_ENHANCEMENT_RATIO.py converted to the AGENT.md layout. Inelastic only. SSF_X = 0.01 (the first sub-model uses 10), so the damage index is negative here: the peak displacement lies below the yield displacement of the fit (Note 12). The source's logarithmic-decrement helper returns NaN for this record (LESSON 80). The source's masses labelled kg are used as N.s^2/mm (LESSON 71). The ramp load is t N (LESSON 73). The time history is a plain ops.analyze loop in the source's order, approved by the user on 2026-11-28 as an AGENT.md section 3c exception (README Note 18; LESSON 136). The initial velocity stays in the pattern but is not applied in this order (LESSON 137)."
   },
   {
     "UniqueID": "Impact from Pipe 300",
@@ -1971,7 +1971,7 @@
     "file format": ".py",
     "Suggested Model citation": "NA",
     "Links to Papers / Design Reports": "https://github.com/salardelavar/OPENSEES_SALAR/tree/main/CONCRETE_FRAME_EXAMPLES/CONFINEMENT_ENHANCEMENT_RATIO/DUCTILITY_DAMAGE_INDEX_CONFINEMENT_ENHANCEMENT_RATIO_RIGID_ROOF (source repository; the source's header cites three papers, not opened; the source's PDF and PowerPoint were not parsed)",
-    "Notes": "Source py_ref/CONCRETE_FRAME_DUCTILITY_DAMAGE_INDEX_CONFINEMENT_ENHANCEMENT_RATIO_RIGID_ROOF.py converted to the AGENT.md layout. Inelastic only. The roof rotations are restrained at nodes 3, 4, 9 and 10: a rotation restraint, not a rigid diaphragm (LESSON 82). SSF_X = 1.00, so the record is applied at full scale. The bilinear fit has a negative post-yield tangent, so Omega_0 is 0.97 and the damage indices are negative (LESSON 83). The logarithmic-decrement helper returns 0 for this record (LESSON 80)."
+    "Notes": "Source py_ref/CONCRETE_FRAME_DUCTILITY_DAMAGE_INDEX_CONFINEMENT_ENHANCEMENT_RATIO_RIGID_ROOF.py converted to the AGENT.md layout. Inelastic only. The roof rotations are restrained at nodes 3, 4, 9 and 10: a rotation restraint, not a rigid diaphragm (LESSON 82). SSF_X = 1.00, so the record is applied at full scale. The bilinear fit has a negative post-yield tangent, so Omega_0 is 0.97 and the damage indices are negative (LESSON 83). The logarithmic-decrement helper returns 0 for this record (LESSON 80). The time history is a plain ops.analyze loop in the source's order, approved by the user on 2026-11-28 as an AGENT.md section 3c exception (README Note 18; LESSON 136). The initial velocity stays in the pattern but is not applied in this order (LESSON 137)."
   },
   {
     "UniqueID": "Impact from Pipe 300 Coarse Mesh",
@@ -2203,5 +2203,26 @@
     "Suggested Model citation": "NA",
     "Links to Papers / Design Reports": "https://github.com/salardelavar/OPENSEES_SALAR/tree/main/CONCRETE_FRAME_EXAMPLES/CREEP_AND_SHRINKAGE/CREEP_AND_SHRINKAGE_SENSITIVITY_ANALYSIS_REBAR_Cdepth (source repository; the references are listed in the README)",
     "Notes": "Source py_ref/CONCRETE_FRAME_CREEP_AND_SHRINKAGE_SENSITIVITY_REBAR_Cdepth.py converted to the AGENT.md layout. All 36 cases reproduce the source's table exactly. The analysis at the creep age is not checked, as in the source, and it does not converge in 10 cases; LESSONS 127 to 129 record why that matters. The manual load-step loop is the AGENT.md section 3c exception, approved by the user on 2026-11-27. The Excel export is replaced by CSV (openpyxl absent)."
+  },
+  {
+    "UniqueID": "SalarDelavar_Ductility_Damage_Index_Confinement_Constant",
+    "URL": "https://github.com/salardelavar/OPENSEES_SALAR/tree/main/CONCRETE_FRAME_EXAMPLES/DUCTILITY_DAMAGE_INDEX/CONFINEMENT_CONSTANT",
+    "num_models": "1",
+    "purpose": "Structural ductility damage index of a 2D reinforced-concrete frame with constant confinement: the base-shear bilinear fits of a pushover to 675 mm (over-strength, displacement ductility and R) in X and Y, and the damage index DI = (Dd - Dy) / (Du - Dy) from a time history under the X record.",
+    "Description of Building Structural System": "Single-storey, single-bay reinforced-concrete portal frame with both bases fixed: 3 m columns of 500 x 500 mm (six 25 mm bars, 50 mm cover) and a 7 m beam of 500 x 300 mm (eight 18 mm bars, 50 mm cover); constant confinement, with the core at 27.6 MPa, the cover at 18 MPa and Hysteretic reinforcement at 4000 MPa.",
+    "Description of Model": "2D model: three corotational nonlinearBeamColumn elements with five integration points and fibre sections (20 x 5 patches, Concrete01 core and cover, Hysteretic bars); displacement control of node 4 to 675 mm in 13,500 steps of 0.05 mm, and a 15 s time history (1501 steps) under a ramp load and the X record scaled by 9810 mm/s^2, with Rayleigh damping (5 % and 3 %) and HHT integration.",
+    "Year of design and construction": "NA",
+    "2D/3D": "2D",
+    "Material": "RC (Concrete01 core f'c 27.6 MPa and cover 18 MPa, constant confinement; Hysteretic reinforcement f_y 4000 MPa)",
+    "Lateral system": "Portal frame with fixed bases",
+    "building occupancy class": "NA",
+    "Lateral Loading": "Pushover (displacement control of node 4 in X to 675 mm) and a time history under the X record with a ramp load (1 N x t in X); Rayleigh damping",
+    "Earthquake records": "X record (Ground_Acceleration_X.txt) scaled by 9810 mm/s^2 with SSF_X = 1; the Y record is not used",
+    "Opensees Version": "openseespy 3.8.0, opstool 1.0.26 (converted)",
+    "model generator": "NA (manual conversion of Python source)",
+    "file format": ".py",
+    "Suggested Model citation": "NA",
+    "Links to Papers / Design Reports": "https://github.com/salardelavar/OPENSEES_SALAR/tree/main/CONCRETE_FRAME_EXAMPLES/DUCTILITY_DAMAGE_INDEX/CONFINEMENT_CONSTANT (source repository; the source's PDF and PowerPoint were not parsed)",
+    "Notes": "Source py_ref/CONCRETE_FRAME_DUCTILITY_DAMAGE_INDEX.py converted to the AGENT.md layout. The pushover reproduces the source's printed steps to 2e-16 of its peak, and the fits and damage indices agree with the source's printed values. The transient is a plain ops.analyze loop in the source's order, approved by the user on 2026-11-28 as an AGENT.md section 3c exception (README Note 9; LESSONS 136 and 137); it reproduces the source's table to 6e-15 of each peak. The earlier SmartAnalyze transient applied the ground motion's initial velocity, which the source's order does not apply (LESSON 132, qualified by LESSON 137). The Excel results are replaced by CSV (openpyxl absent)."
   }
 ]
