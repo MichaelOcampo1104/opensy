@@ -742,7 +742,7 @@ the opensy standard. Each entry states the evidence so it can be re-checked.
 - Rule: compare a 2D plate result under a strip-like load with the infinite-strip value on the same springs. Agreement in magnitude is a check. A large departure needs an explanation before the result is accepted.
 
 ### 143. A permitted exception needs its approval recorded as given or pending: do not write it as approved until the user approves it
-- Evidence: the pad model solves one linear step with a manual `ops.analyze` loop (LoadControl and Linear), the AGENT.md 3c/10 exception. Audit item 22 asks for its documented approval. The user had not approved it for this model when the model was built, so the README, the catalogue notes and this entry record it as pending, with no date or scope. LESSONS 131 and 136 record approvals the user had given.
+- Evidence: the pad model solves one linear step with a manual `ops.analyze` loop (LoadControl and Linear), the AGENT.md 3c/10 exception. Audit item 22 asks for its documented approval. The user had not approved it when the model was built, so the README, the catalogue notes and this entry first recorded it as pending. On 2026-12-03 the user approved it for this model only, and the three records now give that approval with its date and scope. LESSONS 131 and 136 record earlier approvals in the same form.
 - Rule: when a model uses a permitted exception, record its status in the README, the catalogue entry and here, either as approved with its date and scope or as pending. Write "approved" only after the user gives the approval.
 
 ### 144. An elastic concrete stress above the cracking strength is not a design stress: report the moment against the cracking moment and state that the section cracks

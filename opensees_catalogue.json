@@ -2265,6 +2265,6 @@
     "file format": ".py",
     "Suggested Model citation": "NA",
     "Links to Papers / Design Reports": "References only, no links: ACI 318 (concrete provisions); Bowles, Foundation Analysis and Design; Timoshenko and Goodier, Theory of Elasticity; Hetenyi, Beams on Elastic Foundation (1946).",
-    "Notes": "Base case: E_s 20 MPa, f'c 30 MPa, cover 75 mm, 20 mm bars (all assumed); shoe load on its footprint only. Settlement 22.8 mm max; soil 28.7 kPa max (within 100 kPa); flexure 3.69 MPa under the shoe (exceeds f_r 3.40 MPa, bottom steel needed); one-way shear 0.155 MPa (v_c 0.93 MPa). Unfactored elastic values. The AGENT 3c/10 manual-loop exception is pending approval (see README.md)."
+    "Notes": "Base case: E_s 20 MPa, f'c 30 MPa, cover 75 mm, 20 mm bars (all assumed); shoe load on its footprint only. Settlement 22.8 mm max; soil 28.7 kPa max (within 100 kPa); flexure 3.69 MPa under the shoe (exceeds f_r 3.40 MPa, bottom steel needed); one-way shear 0.155 MPa (v_c 0.93 MPa). Unfactored elastic values. The AGENT 3c/10 manual-loop exception for this model (one linear step) was approved by the user on 2026-12-03 (see README.md)."
   }
 ]

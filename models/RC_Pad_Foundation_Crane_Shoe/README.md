@@ -71,5 +71,5 @@
 - The 100 kPa limit applies to the soil under the pad. The shoe bears on the concrete pad, not on soil.
 - Element choice: in this OpenSeesPy build, ShellMITC4, ShellDKGQ and ShellNLDKGQ return zero stress resultants. ASDShellQ4 gives the correct tip deflection (within 1.2 %) and usable resultants. Solid bricks were too stiff in bending (stdBrick 24 %, bbarBrick 21 %), and bbarBrick returned zero stresses.
 - The solve is one linear step, so the manual `ops.analyze` loop is the AGENT.md §3c/§10 exception. SmartAnalyze is not used, so `analysis.close()` does not apply.
-- Approval: pending. The manual-loop exception is not yet approved for this model. Audit item 22 needs the approval, with its date and scope, recorded here, in the catalogue entry and in LESSONS 143.
+- Approval: approved by the user on 2026-12-03, for this model only. The solve is the exception to audit item 22 for this model: a manual LoadControl and Linear `ops.analyze` loop with `odb.fetch_response_step()` (AGENT.md §3c and §10), one step (N_STEPS = 1). Recorded here, in the catalogue entry and in LESSONS 143.
 - Run from the repository root: `PYTHONUTF8=1 .venv/Scripts/python.exe models/RC_Pad_Foundation_Crane_Shoe/model.py`.
