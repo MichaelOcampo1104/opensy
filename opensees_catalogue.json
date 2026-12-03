@@ -2245,5 +2245,26 @@
     "Suggested Model citation": "Salar Delavar Ghashghaei (Qashqai). Post-Buckling Analysis of Concrete Frame. OPENSEES_SALAR CONCRETE_FRAME_EXAMPLES/POST_BUCKLING. https://github.com/salardelavar/OPENSEES_SALAR",
     "Links to Papers / Design Reports": "https://github.com/salardelavar/OPENSEES_SALAR/tree/main/CONCRETE_FRAME_EXAMPLES/POST_BUCKLING ; py_ref/PDF_CONCRETE_FRAME_POST_BUCKLING.pdf",
     "Notes": "Converted from salardelavar/OPENSEES_SALAR CONCRETE_FRAME_EXAMPLES/POST_BUCKLING (CONCRETE_FRAME_POST_BUCKLING.py + CONCRETE_SECTION_FUN.py + ANALYSIS_FUNCTION.py; originals verbatim in py_ref/ incl PDF/COVER/PPT). UNITS: source already N-mm-MPa; explicit *mm/*MPa/*N multipliers; nothing rescaled. ELEMENT: source nonlinearBeamColumn(5IP) -> dispBeamColumn + Lobatto integrationTag (this openseespy requires `element dispBeamColumn tag i j transfTag integrationTag`); section unchanged; Corotational. ANALYSIS: raw ops.analyze(1)+custom retry ladder ANALYSIS_FUNCTION -> opst.anlys.SmartAnalyze; constraints Plain->Transformation; numberer Plain->RCM. SOURCE QUIRK: two DisplacementControl integrator calls in one step leave only the 2nd (NODE_TOP_2,DOF2,DINCR) active in OpenSees; conversion controls NODE_TOP_1; verified numeric equivalence. VERIFICATION vs original (run unmodified, compare DATA_TOTAL/xlsx): 1600/1600 converged both kinds; DISP_X/DISP_Y/ROTATION/axial-force match ~1e-9; base shear + base moment match only ~1e-3 noise floor (~0 vs ~1.4e7 axial, global equilibrium). FLAG [UNIT_UNKNOWN]: fy=4000 MPa rebar (Es=200 GPa; source label N/mm2; fu=1.1818fy; esu=ey*75.2; ey=0.02) preserved verbatim; numeric match vs original confirms fidelity, but check PDF if report intends fy=400 MPa. Post-processing: source matplotlib-12-plots + Excel BILINEAR_CURVE/PLOT_2D -> opstool ODB + per-step CSV (source files in py_ref/; bilinear/R-factor extraction not re-implemented; history in CSV). No ops.recorder; no raw ops.analyze (SmartAnalyze; no exception needed); OPENSEES_HEADLESS=1; PYTHONIOENCODING=utf-8 on Windows (opstool rich emoji). OUTPUT: output/steel01 + output/hysteretic (ODB + V1-V4 + V5) + output/SalarDelavar_Post_Buckling_results.csv (source DATA_TOTAL-equivalent keys, both kinds _WO/_W). Run: python models/SalarDelavar_Post_Buckling/model.py"
+  },
+  {
+    "UniqueID": "RC_Pad_Foundation_Crane_Shoe",
+    "URL": "NA",
+    "num_models": "1",
+    "purpose": "Linear elastic RC pad (18.9 x 13.1 x 0.6 m) on Winkler soil springs under a crawler crane shoe (11.7 x 1.3 m, 150 kPa): concrete flexural and shear stresses, soil pressure against the 100 kPa bearing capacity, and settlement.",
+    "Description of Building Structural System": "Reinforced-concrete crane mat (pad) foundation, 18.9 m x 13.1 m x 600 mm thick, on soil with 100 kPa allowable bearing pressure; one crawler crane shoe (11.7 m x 1.3 m, long side along the 18.9 m side) centred on the pad, applying 150 kPa on its footprint.",
+    "Description of Model": "3D ASDShellQ4 plate, 0.5 m cells (38 x 27); vertical Winkler springs under every node, ks = 1.26 MN/m3 from the flexible-pad centre settlement at E_s = 20 MPa (assumed); self-weight 24 kN/m3 plus shoe pressure lumped by tributary area; one linear static step (LoadControl + Linear, AGENT 3c/10 exception); opstool CreateODB output and V1-V4 checkpoints.",
+    "Year of design and construction": "NA",
+    "2D/3D": "3D",
+    "Material": "RC (uncracked elastic plate, f'c 30 MPa assumed, E_c 25742 MPa); soil as Winkler springs (E_s 20 MPa assumed)",
+    "Lateral system": "NA",
+    "building occupancy class": "NA",
+    "Lateral Loading": "Static gravity: pad self-weight and crane-shoe pressure",
+    "Earthquake records": "NA",
+    "Opensees Version": "openseespy 3.8.0; opstool 1.0.26",
+    "model generator": "Built in this repository from the user's brief (no source code)",
+    "file format": ".py",
+    "Suggested Model citation": "NA",
+    "Links to Papers / Design Reports": "References only, no links: ACI 318 (concrete provisions); Bowles, Foundation Analysis and Design; Timoshenko and Goodier, Theory of Elasticity; Hetenyi, Beams on Elastic Foundation (1946).",
+    "Notes": "Base case: E_s 20 MPa, f'c 30 MPa, cover 75 mm, 20 mm bars (all assumed); shoe load on its footprint only. Settlement 22.8 mm max; soil 28.7 kPa max (within 100 kPa); flexure 3.69 MPa under the shoe (exceeds f_r 3.40 MPa, bottom steel needed); one-way shear 0.155 MPa (v_c 0.93 MPa). Unfactored elastic values. The AGENT 3c/10 manual-loop exception is pending approval (see README.md)."
   }
 ]
