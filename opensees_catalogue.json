@@ -2308,5 +2308,26 @@
     "Suggested Model citation": "NA",
     "Links to Papers / Design Reports": "https://github.com/salardelavar/OPENSEES_SALAR/tree/main/CONCRETE_FRAME_EXAMPLES/ELASTIC_OR_INELASTIC_CONCRETE_FRAME_IMPACT_LOAD (source repository; the source's PDF and PowerPoint were not parsed)",
     "Notes": "Source py_ref/CONFINEMENT_NONCONSTANT_ELASTIC_OR_INELASTIC_FRAME_IMPACT_LOAD.py (the main of this source folder), byte-for-byte as on GitHub, converted to the AGENT.md layout. The harmonic values come from HARMONIC_IMPACT_LOAD_FUN.py on the source's time axis from 0 to impact_time, so the applied load runs at 1.0002 times the stated frequency (README Note 4; the sibling's source applies 0.1 times it, LESSON 74). The source's kg-labelled masses are used as N.s^2/mm (LESSON 71), and its omega_n is a constant that is not the frame's first frequency (LESSON 77). The load is a Path series of nodal forces, zero after 49.99 s (LESSON 76). Run on 2026-12-09 (approved), exit code 0. The pushover CSVs are byte-identical to the sibling's. The time-history peaks are 14.09 mm (elastic) and 21.29 mm (inelastic), and the damage indices are -0.1728 (X) and -0.1466 (Y), negative because the peaks lie below the fit's yield displacement; the logarithmic decrement is 0 by the source's rule. See README Notes 10, 12 and 19."
+  },
+  {
+    "UniqueID": "SalarDelavar_Explosion_And_Thermal",
+    "URL": "https://github.com/salardelavar/OPENSEES_SALAR/tree/main/CONCRETE_FRAME_EXAMPLES/EXPLOSION_%26_THERMAL",
+    "num_models": "1",
+    "purpose": "Explosion (transient) and thermal analysis of a one-bay, one-storey reinforced-concrete frame, converted from the source's CONCRETE_FRAME_EXPLOSION_IMPACT_LOAD-THERMAL_LOAD: a 15 s transient under the beam load, then a uniform 900 deg C rise on all elements in 800 load steps.",
+    "Description of Building Structural System": "Single-storey, single-bay reinforced-concrete portal frame with both bases fixed: 3 m columns of 500 x 500 mm (six 25 mm bars, 50 mm cover) and a 7 m beam of 500 x 300 mm (width x depth; eight 18 mm bars, 50 mm cover), as in the source.",
+    "Description of Model": "2D model: 13 nodes and 12 dispBeamColumnThermal elements (four per column, four per beam) with a corotational transformation, five Lobatto points and FiberThermal sections (a core fibre grid inside the cover plus rebar; no cover fibres, as in the source). Concrete02Thermal and Steel01Thermal materials. Transient: HHT (alpha 1) with 5 % Rayleigh damping in modes 1 and 2, the beam load ramped in time, through SmartAnalyze. Thermal: 900 deg C on all elements in 800 LoadControl steps (manual loop, approval pending). Nodal masses of 3500 N.s^2/mm at nodes 3 and 4, as written (README Note 3).",
+    "Year of design and construction": "NA",
+    "2D/3D": "2D",
+    "Material": "RC (Concrete02Thermal, f'c 27.6 MPa core and 18 MPa cover, temperature-dependent as in the source; Steel01Thermal rebar, f_y 4000 MPa as written)",
+    "Lateral system": "Portal frame with fixed bases",
+    "building occupancy class": "NA",
+    "Lateral Loading": "Transient: beam load of -0.5 N/mm ramped linearly in time (-7.5 N/mm at 15 s); thermal: uniform 900 deg C on all elements, no lateral load",
+    "Earthquake records": "NA",
+    "Opensees Version": "openseespy 3.8.0.0, opstool 1.0.26 (converted)",
+    "model generator": "NA (manual conversion of Python source)",
+    "file format": ".py",
+    "Suggested Model citation": "NA",
+    "Links to Papers / Design Reports": "https://github.com/salardelavar/OPENSEES_SALAR/tree/main/CONCRETE_FRAME_EXAMPLES/EXPLOSION_%26_THERMAL (source repository). The source header cites https://www.sciencedirect.com/science/article/abs/pii/S0141029612000351 and https://www.ascjournal.com/down/vol17no3/Vol17no3_10.pdf (not checked).",
+    "Notes": "Source py_ref/CONCRETE_FRAME_EXPLOSION_IMPACT_LOAD-THERMAL_LOAD.py converted to the AGENT.md layout. NOT RUN: compile check and OpenSeesPy/opstool name probe only. The thermal phase's manual LoadControl loop is the AGENT 3c/10 exception and needs documented approval before the run (README Note 5; LESSON 176). The Friedlander explosion pattern is commented out in the source and not applied (Note 2). Cover concrete gets no fibres, as in the source (Note 1; LESSON 175). The mass 3500 is the source's total beam load (N), used as N.s^2/mm as written; the kg reading is in Note 3 (LESSON 71)."
   }
 ]
