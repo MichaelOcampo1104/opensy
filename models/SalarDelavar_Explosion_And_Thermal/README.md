@@ -2,7 +2,7 @@
 
 **Purpose:** Explosion (transient) and thermal analysis of a reinforced-concrete portal frame, converted from the source's `CONCRETE_FRAME_EXPLOSION_IMPACT_LOAD-THERMAL_LOAD`: a 15 s transient under the beam load, then a uniform 900 deg C rise on all elements in 800 load steps. Converted and compile-checked; not run (see Status).
 
-**Status:** Not run. The thermal phase's manual `LoadControl` loop is the AGENT.md §3c and §10 exception. Its documented approval is pending (Note 5, LESSON 176), so the model should not be run until that approval is recorded.
+**Status:** Converted and compile-checked; not run. The thermal phase's manual `LoadControl` loop is the AGENT.md §3c and §10 exception. The user approved it in chat on 2026-12-09 (Note 5, LESSON 176). The model has not been run.
 
 **Validation:** None yet (Note 10). Checks so far: the file compiles; every OpenSeesPy and opstool name the model uses exists in openseespy 3.8.0.0 and opstool 1.0.26; and the model was compared with the source main and helpers, line by line (Notes 1 to 8).
 
@@ -30,12 +30,12 @@
 2. **Explosion pattern not applied.** The source's explosion pattern (a `Path` series of the Friedlander pressure, applied as horizontal loads at nodes 3 and 4) is commented out. The pressure is computed and plotted (`vis_10`) but not applied. The transient phase applies the source's beam load on elements 9 to 12 (`dl` = -0.5 N/mm) through a `Linear` time series, so the load ramps: q(t) = -0.5 t N/mm.
 3. **Mass as written.** The source sets `MASS = |dl| x LENGTH_BM` = 0.5 N/mm x 7000 mm = 3500. That product is a total load in N, although the source labels it [kg]. The model uses 3500 as N.s^2/mm, as written: 3.5 x 10^6 kg (3500 t). Read as the label says, 3500 kg is 3.5 N.s^2/mm, since 1 N.s^2/mm = 1000 kg (AGENT.md §12j). Periods scale with the square root of the mass, so the reading changes them by a factor of about 31.6. The source declares mm, N, s, so the N.s^2/mm reading is kept for now. The choice is the author's (LESSON 71; the ELASTIC model divides its kg masses by 1000).
 4. **Time step.** The source sets `dt = 0.01` and later `dt = 0.001`; the second value is used. The transient phase runs 15,000 steps of 0.001 s over 15 s.
-5. **Solvers and the approval.** The transient phase is a `SmartAnalyze` Transient run with the source's HHT integrator (alpha 1, gamma 0.5, beta 0.25). The thermal phase is a manual `LoadControl` loop (800 steps of 1/800) with the source's retry ladder. Tests: NormDispIncr, RelativeEnergyIncr, RelativeNormUnbalance, RelativeNormDispIncr and NormUnbalance. Algorithms: KrylovNewton, SecantNewton, RaphsonNewton, PeriodicNewton, BFGS, Broyden and NewtonLineSearch. AGENT.md §3c allows a manual loop only for load-controlled gravity, with documented approval (§5 item 22). The thermal phase is not gravity, so its approval is pending (LESSON 176). Unlike the source, the loop stops with an error at the first step that does not converge after the ladder; the source carries on. The source's `Plain` constraints and numberer are replaced by `Transformation` and `RCM` (AGENT.md §3c).
+5. **Solvers and the approval.** The transient phase is a `SmartAnalyze` Transient run with the source's HHT integrator (alpha 1, gamma 0.5, beta 0.25). The thermal phase is a manual `LoadControl` loop (800 steps of 1/800) with the source's retry ladder. Tests: NormDispIncr, RelativeEnergyIncr, RelativeNormUnbalance, RelativeNormDispIncr and NormUnbalance. Algorithms: KrylovNewton, SecantNewton, RaphsonNewton, PeriodicNewton, BFGS, Broyden and NewtonLineSearch. AGENT.md §3c allows a manual loop only for load-controlled gravity, with documented approval (§5 item 22). The thermal phase is not gravity, so the loop needs the user's approval, which the user gave in chat on 2026-12-09 (LESSON 176). Unlike the source, the loop stops with an error at the first step that does not converge after the ladder; the source carries on. The source's `Plain` constraints and numberer are replaced by `Transformation` and `RCM` (AGENT.md §3c).
 6. **Period labels.** The source's `PERIOD_01` = 2π/Ω₀₁ (the higher frequency, so the shorter period) is labelled "first", and `PERIOD_02` = 2π/Ω₀₂ is labelled "second". The script reports T1 = 2π/Ω₀₂ (the longer period) and T2 = 2π/Ω₀₁, the conventional order. The values are the source's.
 7. **Thermal load is uniform.** The source's comment describes a linear gradient from -D to +D across the section. Its `eleLoad -beamThermal` calls give the same temperature, 900 deg C, at both edges of every section, so the applied load is uniform. The model keeps the calls as written: columns at ±250 mm, beams at ±150 mm.
 8. **Nodal masses.** The masses sit at nodes 3 and 4, in X and Y only, with none in rotation and none on the other nodes, as in the source. `check_build` checks the values.
 9. **Output format.** The source's Excel export becomes `results_full_record.csv` (its column names kept), with `history_explosion.csv` and `history_thermal.csv`. Its matplotlib windows become HTML files (`vis_01` to `vis_10`, AGENT.md §3b). The printed results are also written to `results.txt`, which includes the logarithmic-decrement damping ratio from the source's `EQUATION`. The explosion and thermal records are kept in two ODBs, tags 1 and 2.
-10. **Not run.** No analysis has run, so there is no output and no result is validated. Running the model needs the approval in Note 5 first.
+10. **Not run.** No analysis has run, so there is no output and no result is validated. The approval in Note 5 permits a run but does not start one.
 
 **Outputs** (in `output/`, git-ignored, written by a run): `vis_01_nodes.html` to `vis_04_pre_analysis.html`, `vis_05_defo_explosion.html`, `vis_06_defo_thermal.html`, `vis_07_history_explosion.html`, `vis_08_history_thermal.html`, `vis_09_curves_full_record.html`, `vis_10_friedlander_pressure.html`, `history_explosion.csv`, `history_thermal.csv`, `results_full_record.csv`, `results.txt`, `EXPLOSION_AND_THERMAL.json` (the OpenSees model), and the ODBs for tags 1 and 2.
 
@@ -43,7 +43,7 @@
 
 **Suggested Citation:** NA (source repository).
 
-**Run** (only after the approval in Note 5):
+**Run:**
 ```bash
 cd models/SalarDelavar_Explosion_And_Thermal
 PYTHONUTF8=1 python model.py

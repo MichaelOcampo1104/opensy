@@ -12,7 +12,7 @@ Date     : 2026-12-09
 Purpose  : Explosion (transient) and thermal analysis of the frame. The source's Friedlander explosion pressure is defined
            but not applied, because its load pattern is commented out (README.md, Note 2). The transient phase uses
            SmartAnalyze (HHT with alpha = 1, Rayleigh damping from the first two modes). The thermal phase uses a manual
-           LoadControl loop, the AGENT.md §3c and §10 exception (README.md, Note 5), whose documented approval is pending.
+           LoadControl loop, the AGENT.md §3c and §10 exception (README.md, Note 5), approved by the user in chat on 2026-12-09.
 Status   : converted and compile-checked, NOT run (README.md, Note 10). Responses are recorded at each step.
 Ref      : py_ref/CONCRETE_FRAME_EXPLOSION_IMPACT_LOAD-THERMAL_LOAD.py (source main). py_ref/CONCRETE_THERMAL_SECTION_FUN.py
            (section helper, reproduced in section_fibres), py_ref/ANALYSIS_FUNCTION.py (algorithm ladder, reproduced in
