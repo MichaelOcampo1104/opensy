@@ -5,7 +5,8 @@ Model    : 2D reinforced-concrete portal frame, one bay and one storey: two 3 m 
            corotational transformation and five Lobatto integration points; each section is a FiberThermal section with
            Concrete02Thermal concrete and Steel01Thermal rebar. The source's two analyses run in sequence on this model:
            a transient phase under the distributed load on the beams, then a thermal phase in which all twelve elements
-           are heated uniformly to 900 deg C in 800 load-controlled steps, starting from the displaced state of the first.
+           are heated uniformly to 900 deg C in 800 load-controlled steps. The beam load is removed first, and the first
+           thermal step returns the frame to its thermal-only equilibrium (README.md, Note 11).
 UniqueID : SalarDelavar_Explosion_And_Thermal
 Author   : Salar Delavar Ghashghaei (GitHub salardelavar/OPENSEES_SALAR); converted to the standard layout
 Date     : 2026-12-09
@@ -13,7 +14,8 @@ Purpose  : Explosion (transient) and thermal analysis of the frame. The source's
            but not applied, because its load pattern is commented out (README.md, Note 2). The transient phase uses
            SmartAnalyze (HHT with alpha = 1, Rayleigh damping from the first two modes). The thermal phase uses a manual
            LoadControl loop, the AGENT.md §3c and §10 exception (README.md, Note 5), approved by the user in chat on 2026-12-09.
-Status   : converted and compile-checked, NOT run (README.md, Note 10). Responses are recorded at each step.
+Status   : converted and compile-checked, run once on 2026-12-10 (exit code 0); results not validated (README.md, Note 10).
+           Responses are recorded at each step.
 Ref      : py_ref/CONCRETE_FRAME_EXPLOSION_IMPACT_LOAD-THERMAL_LOAD.py (source main). py_ref/CONCRETE_THERMAL_SECTION_FUN.py
            (section helper, reproduced in section_fibres), py_ref/ANALYSIS_FUNCTION.py (algorithm ladder, reproduced in
            retry_failed_step), py_ref/PLOT_2D.py (deformed plot, replaced by vis_defo). py_ref/BILINEAR_CURVE.py and
@@ -567,7 +569,7 @@ def run_analysis(output_dir: Path) -> dict:
     set_solver_handlers()
     vis_pre_analysis(output_dir)              # V4: all definitions of the transient phase, before the solver
     explosion = run_transient(odb_explosion)
-    ops.loadConst("-time", 0.0)               # freeze the transient state (the source's loadConst)
+    ops.loadConst("-time", 0.0)               # hold the current loads and reset time to 0 (the source's loadConst)
     ops.remove("loadPattern", PAT_BEAM_LOAD)  # remove the beam load (the source's remove loadPattern)
     ops.wipeAnalysis()
     define_thermal_load()
