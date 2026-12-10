@@ -14,7 +14,7 @@ Purpose  : Explosion (transient) and thermal analysis of the frame. The source's
            but not applied, because its load pattern is commented out (README.md, Note 2). The transient phase uses
            SmartAnalyze (HHT with alpha = 1, Rayleigh damping from the first two modes). The thermal phase uses a manual
            LoadControl loop, the AGENT.md §3c and §10 exception (README.md, Note 5), approved by the user in chat on 2026-12-09.
-Status   : converted and compile-checked, run once on 2026-12-10 (exit code 0); results not validated (README.md, Note 10).
+Status   : converted and compile-checked, run twice on 2026-12-10 (exit code 0 each); results not validated (README.md, Note 10).
            Responses are recorded at each step.
 Ref      : py_ref/CONCRETE_FRAME_EXPLOSION_IMPACT_LOAD-THERMAL_LOAD.py (source main). py_ref/CONCRETE_THERMAL_SECTION_FUN.py
            (section helper, reproduced in section_fibres), py_ref/ANALYSIS_FUNCTION.py (algorithm ladder, reproduced in
@@ -451,7 +451,7 @@ def damping_equation(x: float, delta: np.ndarray) -> float:
     return x**2 - 1 + ((2 * np.pi * x) / np.mean(delta)) ** 2
 
 
-def retry_failed_step(status: int) -> int:
+def retry_failed_step(status: int) -> tuple:
     """Source ANALYSIS_FUNCTION ladder for one failed thermal step (README.md, Note 5).
 
     Tries each (test, algorithm) pair in the source's order and stops at the first success. The last settings stay in
@@ -461,19 +461,20 @@ def retry_failed_step(status: int) -> int:
         status: The status of the failed analyze call (non-zero).
 
     Returns:
-        The status after the ladder: 0 on success.
+        (status, solver): the status after the ladder (0 on success), and the (test, algorithm, flag) that solved the
+        step, or None if no pair did. run_thermal counts these steps (README.md, Note 12).
     """
     for test in retry_tests:
         for algorithm, flag in retry_algorithms:
-            if status == 0:
-                return status
             if flag is None:
                 ops.algorithm(algorithm)
             else:
                 ops.algorithm(algorithm, flag)
             ops.test(test, test_tol, test_iter)
             status = ops.analyze(1)
-    return status
+            if status == 0:
+                return status, (test, algorithm, flag)
+    return status, None
 
 
 def run_thermal(odb: "opst.post.CreateODB") -> dict:
@@ -487,7 +488,8 @@ def run_thermal(odb: "opst.post.CreateODB") -> dict:
         odb: CreateODB of the thermal phase.
 
     Returns:
-        Dict with the ODB and the records of each step (load factor and temperature, responses).
+        Dict with the ODB, the records of each step (load factor and temperature, responses), and retry_steps: the
+        (step, solver) pairs of the steps that the retry ladder solved (README.md, Note 12).
     """
     set_solver_handlers()
     ops.test(test_type, test_tol, test_iter)
@@ -495,17 +497,20 @@ def run_thermal(odb: "opst.post.CreateODB") -> dict:
     ops.integrator("LoadControl", 1.0 / thermal_steps)
     ops.analysis("Static")
     records = {}
+    retry_steps = []   # (step number, (test, algorithm, flag)) for each step that the retry ladder solved
     for step in range(thermal_steps):
         status = ops.analyze(1)
         if status != 0:
-            status = retry_failed_step(status)
+            status, solver = retry_failed_step(status)
+            if status == 0:
+                retry_steps.append((step + 1, solver))
         if status != 0:
             raise RuntimeError(f"thermal step {step + 1} did not converge")
         load_factor = ops.getLoadFactor(PAT_THERMAL)
         record_step(records, load_factor=load_factor, temperature=load_factor * max_thermal)
         if step % odb_every_thermal == 0 or step == thermal_steps - 1:
             odb.fetch_response_step()
-    return {"odb": odb, "records": records}
+    return {"odb": odb, "records": records, "retry_steps": retry_steps}
 
 
 def check_build(column_fibres: list, beam_fibres: list) -> None:
@@ -756,6 +761,18 @@ def write_results_text(results: dict, output_dir: Path) -> None:
         f"Peak |base shear| thermal (N): {np.max(np.abs(th['base_shear'])):.6f}",
         f"Final temperature (deg C): {th['temperature'][-1]:.6f}",
     ]
+    # retry-ladder steps: the count, the first and last step, and the (test, algorithm, flag) that converged (Note 12)
+    retry_steps = results["thermal"]["retry_steps"]
+    counts = {}
+    for _, solver in retry_steps:
+        label = " + ".join(str(part) for part in solver if part is not None)
+        counts[label] = counts.get(label, 0) + 1
+    if retry_steps:
+        lines.append(f"Thermal steps that needed the retry ladder: {len(retry_steps)} "
+                     f"(first step {retry_steps[0][0]}, last step {retry_steps[-1][0]})")
+    else:
+        lines.append("Thermal steps that needed the retry ladder: 0")
+    lines += [f"  solved by {label}: {n}" for label, n in counts.items()]
     for line in lines:
         print(line)
     (output_dir / "results.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
