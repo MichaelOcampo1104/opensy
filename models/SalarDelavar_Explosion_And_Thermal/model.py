@@ -14,7 +14,7 @@ Purpose  : Explosion (transient) and thermal analysis of the frame. The source's
            but not applied, because its load pattern is commented out (README.md, Note 2). The transient phase uses
            SmartAnalyze (HHT with alpha = 1, Rayleigh damping from the first two modes). The thermal phase uses a manual
            LoadControl loop, the AGENT.md §3c and §10 exception (README.md, Note 5), approved by the user in chat on 2026-12-09.
-Status   : converted and compile-checked, run twice on 2026-12-10 (exit code 0 each); results not validated (README.md, Note 10).
+Status   : converted and compile-checked, run three times on 2026-12-10 (exit code 0 each); results not validated (README.md, Note 10).
            Responses are recorded at each step.
 Ref      : py_ref/CONCRETE_FRAME_EXPLOSION_IMPACT_LOAD-THERMAL_LOAD.py (source main). py_ref/CONCRETE_THERMAL_SECTION_FUN.py
            (section helper, reproduced in section_fibres), py_ref/ANALYSIS_FUNCTION.py (algorithm ladder, reproduced in
@@ -397,6 +397,40 @@ def record_step(records: dict, **extra: float) -> None:
         records.setdefault(key, []).append(value)
 
 
+class CountedSmartAnalyze(opst.anlys.SmartAnalyze):
+    """SmartAnalyze that records each retry strategy it tries, so run_transient can count the steps that needed one.
+
+    In opstool 1.0.26, SmartAnalyze._analyze tries its four retry strategies, in order, only after the first ops.analyze
+    call of a step has failed, and it stops at the first one that succeeds. Each override calls the opstool method
+    unchanged and appends (strategy, status) to step_strategies, so the solver path is the same as in plain SmartAnalyze.
+    The overrides name opstool's private methods, so they are tied to opstool 1.0.26 (README.md, Note 12).
+    """
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.step_strategies = []   # (strategy, status) for each strategy tried in the current step
+
+    def _try_add_test_times(self, step, verbose):
+        ok = super()._try_add_test_times(step, verbose)
+        self.step_strategies.append(("add test times", ok))
+        return ok
+
+    def _try_alter_algo_types(self, step, verbose):
+        ok = super()._try_alter_algo_types(step, verbose)
+        self.step_strategies.append(("other algorithm", ok))
+        return ok
+
+    def _try_relax_step(self, step, verbose):
+        ok = super()._try_relax_step(step, verbose)
+        self.step_strategies.append(("relaxed step", ok))
+        return ok
+
+    def _try_loose_test_tol(self, step, verbose):
+        ok = super()._try_loose_test_tol(step, verbose)
+        self.step_strategies.append(("loose test tolerance", ok))
+        return ok
+
+
 def run_transient(odb: "opst.post.CreateODB") -> dict:
     """Transient phase: the beam load ramps with time, as the source's Linear series does (README.md, Note 2).
 
@@ -406,11 +440,12 @@ def run_transient(odb: "opst.post.CreateODB") -> dict:
         odb: CreateODB of the transient phase.
 
     Returns:
-        Dict with the ODB, the records of each step, the Rayleigh coefficients and the periods (T1, T2).
+        Dict with the ODB, the records of each step, the Rayleigh coefficients, the periods (T1, T2), and retry_steps: the
+        (step, strategy) pairs of the steps that SmartAnalyze retried (README.md, Note 12).
     """
     ops.integrator("HHT", hht_alpha, hht_gamma, hht_beta)
     a0, a1, periods = define_rayleigh_damping()
-    analysis = opst.anlys.SmartAnalyze(
+    analysis = CountedSmartAnalyze(
         analysis_type="Transient",
         tryAlterAlgoTypes=True,
         algoTypes=transient_algo_types,
@@ -425,15 +460,20 @@ def run_transient(odb: "opst.post.CreateODB") -> dict:
         testPrintFlag=0,
     )
     records = {}
+    retry_steps = []   # (step number, strategy that converged) for each step that SmartAnalyze retried
     for i, _ in enumerate(analysis.transient_split(n_transient_steps)):
+        analysis.step_strategies = []
         status = analysis.TransientAnalyze(dt)
         if status < 0:
             raise RuntimeError(f"transient step {i + 1} did not converge")
+        if analysis.step_strategies:
+            solver = next((name for name, ok in analysis.step_strategies if ok == 0), "none")
+            retry_steps.append((i + 1, solver))
         record_step(records, time=ops.getTime())
         if i % odb_every_transient == 0:
             odb.fetch_response_step()
     analysis.close()
-    return {"odb": odb, "records": records, "a0": a0, "a1": a1, "periods": periods}
+    return {"odb": odb, "records": records, "a0": a0, "a1": a1, "periods": periods, "retry_steps": retry_steps}
 
 
 def damping_equation(x: float, delta: np.ndarray) -> float:
@@ -738,6 +778,26 @@ def write_csv_files(results: dict, output_dir: Path) -> None:
                np.abs(full["base_axial"]), ki, ka, ks))
 
 
+def retry_lines(phrase: str, retry_steps: list) -> list:
+    """results.txt lines for the steps of one phase that needed a retry (README.md, Note 12).
+
+    Args:
+        phrase: What the steps are, e.g. "Thermal steps that needed the retry ladder".
+        retry_steps: (step number, solver) pairs; the solver is a strategy name, or a (test, algorithm, flag) tuple.
+
+    Returns:
+        A count line with the first and last step, then one line per solver; or a single line with 0.
+    """
+    if not retry_steps:
+        return [f"{phrase}: 0"]
+    counts = {}
+    for _, solver in retry_steps:
+        label = solver if isinstance(solver, str) else " + ".join(str(part) for part in solver if part is not None)
+        counts[label] = counts.get(label, 0) + 1
+    lines = [f"{phrase}: {len(retry_steps)} (first step {retry_steps[0][0]}, last step {retry_steps[-1][0]})"]
+    return lines + [f"  solved by {label}: {n}" for label, n in counts.items()]
+
+
 def write_results_text(results: dict, output_dir: Path) -> None:
     """Periods, Rayleigh coefficients, damping estimate and peak responses, as results.txt (also printed).
 
@@ -761,18 +821,9 @@ def write_results_text(results: dict, output_dir: Path) -> None:
         f"Peak |base shear| thermal (N): {np.max(np.abs(th['base_shear'])):.6f}",
         f"Final temperature (deg C): {th['temperature'][-1]:.6f}",
     ]
-    # retry-ladder steps: the count, the first and last step, and the (test, algorithm, flag) that converged (Note 12)
-    retry_steps = results["thermal"]["retry_steps"]
-    counts = {}
-    for _, solver in retry_steps:
-        label = " + ".join(str(part) for part in solver if part is not None)
-        counts[label] = counts.get(label, 0) + 1
-    if retry_steps:
-        lines.append(f"Thermal steps that needed the retry ladder: {len(retry_steps)} "
-                     f"(first step {retry_steps[0][0]}, last step {retry_steps[-1][0]})")
-    else:
-        lines.append("Thermal steps that needed the retry ladder: 0")
-    lines += [f"  solved by {label}: {n}" for label, n in counts.items()]
+    # retry steps of both phases (README.md, Note 12): the count, the first and last step, and what converged them
+    lines += retry_lines("Transient steps that needed a SmartAnalyze retry", results["explosion"]["retry_steps"])
+    lines += retry_lines("Thermal steps that needed the retry ladder", results["thermal"]["retry_steps"])
     for line in lines:
         print(line)
     (output_dir / "results.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
